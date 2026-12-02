@@ -224,6 +224,14 @@ fw_setenv fdt_file imx8mn-var-som-fulfil-lfp.dtb
 cp /opt/fulfil/lfp/lfp-core /home/usrFtp/code/
 chmod +x /home/usrFtp/code/lfp-core
 
+# apt-daily rebuilds the apt cache from eMMC at a random time and can stall lfp-core for ~2 s mid-move.
+# Mask both apt timers; a mask in /etc survives upgrades of the apt package.
+systemctl mask --now apt-daily.timer apt-daily-upgrade.timer
+
+# No apt runs after this point. Drop the package lists and cached .debs to free eMMC space.
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+
 # Remove firstboot bootstrap script
 echo "Removing firstboot script..."
 rm /opt/fulfil/lfp/firstboot.sh
