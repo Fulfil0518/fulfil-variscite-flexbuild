@@ -232,6 +232,13 @@ systemctl mask --now apt-daily.timer apt-daily-upgrade.timer
 apt-get clean
 rm -rf /var/lib/apt/lists/*
 
+# Cap the journal at 500M. journald's default lets it grow to 1.4G on this root filesystem.
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/size.conf <<EOF
+[Journal]
+SystemMaxUse=500M
+EOF
+
 # Remove firstboot bootstrap script
 echo "Removing firstboot script..."
 rm /opt/fulfil/lfp/firstboot.sh
